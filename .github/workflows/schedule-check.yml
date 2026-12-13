@@ -1,0 +1,31 @@
+name: FYN Scheduler Automation
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari Minggu pukul 00:00 UTC (08:00 WITA)
+    - cron: '0 0 * * 0'
+  workflow_dispatch: # Bisa ditekan manual kapan saja dari tab Actions
+
+permissions:
+  contents: write
+
+jobs:
+  verify-scheduler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Cek File Skrip Jadwal
+        run: |
+          test -f FynScheduler.gs && echo "FynScheduler.gs ditemukan dan siap."
+
+      - name: Catat Log Otomatis
+        run: |
+          mkdir -p logs
+          echo "Auto-check ran at $(date -u)" >> logs/schedule.log
+          git config user.name "FYN Bot"
+          git config user.email "bot@fyns.local"
+          git add logs/schedule.log
+          git commit -m "chore: catat log otomasi jadwal" || exit 0
+          git push
